@@ -133,7 +133,7 @@ def parse_book():
 
 
 def render_html(chapters, entries, stages, scenes, topics):
-    corpus_json = json.dumps({'chapters': chapters, 'entries': entries}, ensure_ascii=False)
+    corpus_json = json.dumps({'chapters': chapters, 'entries': entries}, ensure_ascii=False).replace('</', '<\\/')
     
     html_template = f'''<!doctype html>
 <html lang="zh-CN">
@@ -400,7 +400,7 @@ mark {{ background: var(--mark); color: inherit; border-radius: 2px; padding: 0 
       <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
     </button>
 
-    <a href="/" class="title">
+    <a href="./" class="title">
       <span class="logo">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </span>
@@ -432,9 +432,9 @@ mark {{ background: var(--mark); color: inherit; border-radius: 2px; padding: 0 
 <!-- 兄弟站点快捷导航条 -->
 <div class="sister-bar">
   <span>三部曲联动导航：</span>
-  <a href="https://rensheng.21212121.xyz/" target="_blank">📚 《高性价比人生指南》</a>
+  <a href="https://rensheng.21212121.xyz/" target="_blank" rel="noopener">📚 《高性价比人生指南》</a>
   <span>·</span>
-  <a href="https://renqing.21212121.xyz/" target="_blank">🤝 《人情世故指南》</a>
+  <a href="https://renqing.21212121.xyz/" target="_blank" rel="noopener">🤝 《人情世故指南》</a>
   <span>·</span>
   <span class="cur">❤️ 《如何与女生相处》</span>
 </div>
@@ -498,9 +498,9 @@ mark {{ background: var(--mark); color: inherit; border-radius: 2px; padding: 0 
         <span>·</span>
         <a href="https://github.com/xiaobai5211314/HowToGetAlongWithGirls" target="_blank" rel="noopener">GitHub 仓库</a>
         <span>·</span>
-        <a href="https://rensheng.21212121.xyz/" target="_blank">高性价比人生指南</a>
+        <a href="https://rensheng.21212121.xyz/" target="_blank" rel="noopener">高性价比人生指南</a>
         <span>·</span>
-        <a href="https://renqing.21212121.xyz/" target="_blank">人情世故指南</a>
+        <a href="https://renqing.21212121.xyz/" target="_blank" rel="noopener">人情世故指南</a>
       </div>
       <div>基于开源社区实践与两性社交心理学精编 · 坚决拒绝欺骗、操控与物化女性 · 真诚与自我成长永远是第一吸引力</div>
       <div style="margin-top:6px; font-size:12px; color:var(--t3);">© 2026 如何与女生相处指南 · love.21212121.xyz</div>
@@ -560,7 +560,7 @@ const CORPUS = {corpus_json};
   function showToast(msg) {{
     toastText.textContent = msg;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2000);
+    setTimeout(() => toast.classList.remove('show'), 2200);
   }}
 
   // 主题切换
@@ -573,7 +573,7 @@ const CORPUS = {corpus_json};
 
   themeToggle.addEventListener('click', () => {{
     const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    try {{ localStorage.setItem('theme', isDark ? 'dark' : 'light'); }} catch(e) {{}}
     updateThemeIcons();
   }});
 
@@ -592,19 +592,19 @@ const CORPUS = {corpus_json};
     // 阶段 Chips
     const stagesAll = {json.dumps(stages, ensure_ascii=False)};
     stageChips.innerHTML = stagesAll.map(s => `
-      <div class="chip" data-type="stage" data-val="${{s}}">${{s}}</div>
+      <div class="chip" data-type="stage" data-val="${{escapeHtml(s)}}">${{escapeHtml(s)}}</div>
     `).join('');
 
     // 场景 Chips
     const scenesAll = {json.dumps(scenes, ensure_ascii=False)};
     sceneChips.innerHTML = scenesAll.map(s => `
-      <div class="chip" data-type="scene" data-val="${{s}}">${{s}}</div>
+      <div class="chip" data-type="scene" data-val="${{escapeHtml(s)}}">${{escapeHtml(s)}}</div>
     `).join('');
 
     // 章节列表
     chapList.innerHTML = chapters.map(c => `
       <li class="chap-item" data-sec="${{c.sec}}">
-        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${{c.sec}}. ${{c.title}}</span>
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${{c.sec}}. ${{escapeHtml(c.title)}}</span>
         <span class="count">${{c.count}}</span>
       </li>
     `).join('');
@@ -634,7 +634,7 @@ const CORPUS = {corpus_json};
         const chapObj = chapters.find(c => c.sec === curSec);
         cards.push(`
           <div class="sec-heading" id="sec-head-${{curSec}}">
-            第 ${{curSec}} 章 · ${{chapObj ? chapObj.title : ''}}
+            第 ${{curSec}} 章 · ${{escapeHtml(chapObj ? chapObj.title : '')}}
           </div>
         `);
       }}
@@ -959,11 +959,14 @@ const CORPUS = {corpus_json};
     // 初始锚点定位
     if (location.hash) {{
       setTimeout(() => {{
-        const target = document.querySelector(location.hash);
-        if (target) {{
-          target.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
-          target.classList.add('flash');
-        }}
+        try {{
+          const rawId = decodeURIComponent(location.hash.slice(1));
+          const target = rawId ? document.getElementById(rawId) : null;
+          if (target) {{
+            target.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+            target.classList.add('flash');
+          }}
+        }} catch (err) {{}}
       }}, 150);
     }}
   }}
@@ -1024,7 +1027,7 @@ def render_full_reading(chapters, entries):
 <title>如何与女生相处 · 连续阅读全书版</title>
 <meta name="description" content="《如何与女生相处》完整沉浸阅读版，10个章节连续排版，支持离线阅读与全书浏览。">
 <link rel="canonical" href="https://love.21212121.xyz/阅读全文.html">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="favicon.ico">
 <style>
 :root {{
   --bg: #f5f4ed; --t1: #141413; --t2: #5e5d59; --t3: #87867f;
@@ -1064,7 +1067,7 @@ h1 {{ font-family: var(--font-serif); font-size: 28px; margin: 0 0 10px; }}
 <body>
 <div class="wrap">
   <div class="top-nav">
-    <a href="/">← 返回主站即时检索</a>
+    <a href="./">← 返回主站即时检索</a>
     <span style="color:var(--t3); font-size:13px;">如何与女生相处 · 连续阅读版</span>
   </div>
   <h1>如何与女生相处</h1>
